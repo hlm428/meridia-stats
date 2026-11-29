@@ -163,6 +163,15 @@ main { padding-top: 22px; padding-bottom: 34px; }
 .ov .two-col .card { padding: 12px 16px; }
 .ov .card h2 { margin-bottom: 8px; }
 .ov .mini-head { margin: 10px 0 4px; }
+/* Population / Economy density — v4 (scoped to those two pages only,
+   mirroring the Overview's round-2 tightening, so the new mini-KPI strip
+   sits tight under the KPI grid). */
+.pop .page-head, .eco .page-head { margin-bottom: 8px; }
+.pop .kpi, .eco .kpi { padding: 8px 12px; }
+.pop .kpi-grid, .eco .kpi-grid { margin-bottom: 10px; }
+.pop .kpi-strip, .eco .kpi-strip { margin-bottom: 10px; }
+.pop .mini-kpi, .eco .mini-kpi { padding: 8px 12px; }
+.pop .mini-kpi-value, .eco .mini-kpi-value { font-size: 20px; }
 /* Round 3: second mini-KPI row (inner-page figures) + visible Sources &
    methods entry on the cover. */
 .ov-sources {

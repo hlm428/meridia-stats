@@ -128,6 +128,8 @@ export function viewOverview() {
 export function viewPopulation() {
   const y = state.year;
   const change = populationChange(y);
+  // Dependents (0–14 plus 65+) per 100 people of working age (15–64).
+  const dependencyRatio = ((AGE_GROUPS[0].share + AGE_GROUPS[2].share) / AGE_GROUPS[1].share) * 100;
   const popLine = lineChart({
     labels: YEARS.map(String),
     values: YEARS.map((year) => valueAt("population", year)),
@@ -152,6 +154,7 @@ export function viewPopulation() {
     )
     .join("");
   return `
+  <div class="pop">
   <div class="page-head"><div><h1>Population</h1>
   <p class="lede">Meridia's population in ${y} is ${fmt(valueAt("population", y), "millions")} — growing slowly, living longer, and ageing: median age ${fmt(valueAt("median_age", y), "years1")} years.</p></div>${yearPicker()}</div>
   <div class="kpi-grid">
@@ -159,6 +162,12 @@ export function viewPopulation() {
     ${kpi("Births", fmt(valueAt("births", y), "integer"), `Deaths ${fmt(valueAt("deaths", y), "integer")}`)}
     ${kpi("Natural increase", fmt(change.natural, "signed"), `Net migration ${fmt(change.migration, "signed")}`)}
     ${kpi("Median age", `${fmt(valueAt("median_age", y), "years1")} years`, `Life expectancy ${fmt(valueAt("life_expectancy", y), "years1")} years`)}
+  </div>
+  <div class="kpi-strip">
+    ${miniKpi("Dependency ratio", `${dependencyRatio.toFixed(1)} per 100`, `${AGE_GROUPS[0].share}% aged 0–14 · ${AGE_GROUPS[2].share}% aged 65+`)}
+    ${miniKpi("Net migration", fmt(change.migration, "signed"), "Long-term arrivals minus departures")}
+    ${miniKpi("Working-age share", `${AGE_GROUPS[1].share}%`, "Ages 15–64")}
+    ${miniKpi("Life-expectancy gap", `${(84.1 - 80.7).toFixed(1)} years`, "Female 84.1 · Male 80.7")}
   </div>
   <div class="two-col">
     ${section("Population, 2019–2026 (millions)", popLine, "Eight years of steady growth: from 8.11 million in 2019 to 8.42 million in 2026.")}
@@ -174,7 +183,8 @@ export function viewPopulation() {
       <tbody>${regionRows}</tbody>
       <tfoot><tr><td>Total</td><td>${regionPopulationTotal().toFixed(2)}</td><td>${regionShareTotal().toFixed(1)}%</td><td>${fmtSignedPercent(yearOnYear("population", 2026))}</td></tr></tfoot>
     </table>`, "Populations sum to 8.42 million and shares to 100.0%. Regional change is rounded to one decimal.")}
-  <p class="note">Population change in 2026: natural increase +7,200 and net migration +12,600, a combined +19,800 before rounding; the published total rose by 30,000 because the 2025 and 2026 totals are rounded to the nearest 10,000. See Sources &amp; methods on the Data page.</p>`;
+  <p class="note">Population change in 2026: natural increase +7,200 and net migration +12,600, a combined +19,800 before rounding; the published total rose by 30,000 because the 2025 and 2026 totals are rounded to the nearest 10,000. See Sources &amp; methods on the Data page.</p>
+  </div>`;
 }
 
 // ---- Economy ---------------------------------------------------------------
@@ -201,6 +211,7 @@ export function viewEconomy() {
   });
   const quarterly = miniBars({ rows: QUARTERLY_GROWTH });
   return `
+  <div class="eco">
   <div class="page-head"><div><h1>Economy</h1>
   <p class="lede">Meridia's economy in ${y}: GDP ${fmt(valueAt("gdp", y), "billions")}, real growth ${fmt(valueAt("real_growth", y), "percent1")}, and ${fmt(valueAt("gdp_per_capita", y), "dollars")} of output per person.</p></div>${yearPicker()}</div>
   <div class="kpi-grid">
@@ -209,6 +220,12 @@ export function viewEconomy() {
     ${kpi("Exports", fmt(valueAt("exports", y), "billions"), `Imports ${fmt(valueAt("imports", y), "billions")}`)}
     ${kpi("Trade balance", fmt(tradeBalance(y), "billions"), tradeBalance(y) >= 0 ? "Surplus" : "Deficit")}
   </div>
+  <div class="kpi-strip">
+    ${miniKpi("Employment", fmt(LABOUR.employed, "millions"), `Participation ${fmt(LABOUR.participation, "rate1")} · ${fmt(LABOUR.unemployed, "millions")} unemployed`)}
+    ${miniKpi("Median wage", fmt(valueAt("median_wage", y), "dollars"), `Per month · 2019: ${fmt(valueAt("median_wage", 2019), "dollars")}`)}
+    ${miniKpi("Services jobs", fmt(EMPLOYMENT_BY_SECTOR[0].people, "millions"), `${EMPLOYMENT_BY_SECTOR[0].share}% of all jobs`)}
+    ${miniKpi("Quarterly growth", fmtSignedPercent(averageQuarterlyGrowth()), "Average per quarter · 8 quarters")}
+  </div>
   <div class="two-col">
     ${section("Real GDP growth, 2019–2026 (% on previous year)", growthLine, "The 2020 contraction (−2.7%) and the 2021 rebound (+6.6%) dominate the decade; growth since 2023 has settled between 1.5% and 2.8%.")}
     ${section("What the economy makes, 2026 (share of GDP)", donut, `Services ${SECTORS[0].share}%, industry ${SECTORS[1].share}%, agriculture ${SECTORS[2].share}% — shares sum to ${sectorShareTotal().toFixed(1)}%.`)}
@@ -216,6 +233,7 @@ export function viewEconomy() {
   <div class="two-col">
     ${section("Trade, 2023–2026 ($ billion)", tradeBars, `The surplus widened to ${fmt(tradeBalance(2026), "billions")} in 2026: exports ${fmt(valueAt("exports", 2026), "billions")} against imports ${fmt(valueAt("imports", 2026), "billions")}.`)}
     ${section("Quarterly real growth, quarter on quarter", quarterly, `Eight straight quarters of growth, averaging ${fmtSignedPercent(averageQuarterlyGrowth())} a quarter — no quarter below +0.3%.`)}
+  </div>
   </div>`;
 }
 
